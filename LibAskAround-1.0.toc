@@ -1,0 +1,11 @@
+## Interface: 11509, 16001, 20506, 38002, 50504, 120100, 120105
+## Title: LibAskAround-1.0
+## Notes: Lets an addon ask the other addons a question: the first that knows the answer counts, and one that breaks costs nothing else.
+## IconTexture: Interface\Icons\INV_Misc_GroupLooking
+## Author: Langmans
+## Version: @project-version@
+## Category: Library
+## X-License: MIT
+
+Libs\LibStub\LibStub.lua
+lib.xml
