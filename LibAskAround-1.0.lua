@@ -3,7 +3,7 @@
 -- takes the first answer, and calls them so that one that breaks costs only its own answer. The player can
 -- choose one from the list, for which it makes the options.
 
-local MAJOR, MINOR = "LibAskAround-1.0", 1
+local MAJOR, MINOR = "LibAskAround-1.0", 2
 ---@type LibAskAround
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
@@ -108,8 +108,6 @@ end
 function List:First(question, ...)
     for _, adapter in ipairs(self.list) do
         if not adapter.IsUsable or self:IsUsable(adapter) then
-            ---@type boolean, LibAskAroundValue, LibAskAroundValue, LibAskAroundValue
-            ---@diagnostic disable-next-line: unbalanced-assignments
             local _, answer, second, third = self:Call(adapter, question, ...)
             if answer ~= nil then return answer, second, third end
         end

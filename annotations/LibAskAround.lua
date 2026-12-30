@@ -43,7 +43,7 @@
 ---@field getChoice? fun(): string?
 ---@field setChoice fun(key: string)
 ---@field Add fun(self: LibAskAroundList, adapter: LibAskAroundAdapter)
----@field Call fun(self: LibAskAroundList, adapter: LibAskAroundAdapter, question: string, ...: LibAskAroundValue): boolean, LibAskAroundValue ...
+---@field Call fun(self: LibAskAroundList, adapter: LibAskAroundAdapter, question: string, ...: LibAskAroundValue): boolean, ...LibAskAroundValue
 ---@field IsUsable fun(self: LibAskAroundList, adapter: LibAskAroundAdapter): boolean
 ---@field First fun(self: LibAskAroundList, question: string, ...: LibAskAroundValue): LibAskAroundValue, LibAskAroundValue, LibAskAroundValue
 ---@field Find fun(self: LibAskAroundList, key: string?): LibAskAroundAdapter?

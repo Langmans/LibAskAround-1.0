@@ -104,7 +104,7 @@ In `.pkgmeta`:
 externals:
   Libs/LibAskAround-1.0:
     url: https://github.com/Langmans/LibAskAround-1.0.git
-    tag: 1
+    tag: 2
 ```
 
 and include `Libs\LibAskAround-1.0\lib.xml` after LibStub. The `.toc` also lets it
