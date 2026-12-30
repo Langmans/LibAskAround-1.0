@@ -3,7 +3,7 @@
 -- takes the first answer, and calls them so that one that breaks costs only its own answer. The player can
 -- choose one from the list, for which it makes the options.
 
-local MAJOR, MINOR = "LibAskAround-1.0", 2
+local MAJOR, MINOR = "LibAskAround-1.0", 3
 ---@type LibAskAround
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
@@ -36,6 +36,7 @@ function lib:New(options)
         onError = options.onError or ToErrorHandler,
         getChoice = options.getChoice,
         setChoice = options.setChoice,
+        fallback = options.fallback,
     }, List) --[[@as LibAskAroundList]]
 end
 
@@ -124,23 +125,22 @@ function List:Find(key)
     return nil
 end
 
----The player's choice: a key, automatic or none. Automatic too when the chosen addon is gone.
+---The player's choice: a key, automatic or none. Without one, or when the chosen addon is gone, the list's
+---fallback, which is automatic unless the addon gave another.
 ---@return string
 function List:Choice()
     local saved = self.getChoice and self.getChoice()
     local chosen = self:Find(saved)
-    if saved and (saved == lib.NONE or chosen and self:IsUsable(chosen)) then return saved end
-    return lib.AUTO
+    if saved and (saved == lib.AUTO or saved == lib.NONE or chosen and self:IsUsable(chosen)) then return saved end
+    return self.fallback or lib.AUTO
 end
 
----The adapter that counts now: the chosen one, else the first that can be used.
+---The adapter that counts now: the one of the choice, or with automatic the first that can be used.
 ---@return LibAskAroundAdapter?
 function List:Current()
     local choice = self:Choice()
-    if choice == lib.NONE then return nil end
-    if choice ~= lib.AUTO then return self:Find(choice) end
     for _, adapter in ipairs(self.list) do
-        if self:IsUsable(adapter) then return adapter end
+        if (choice == lib.AUTO or adapter.key == choice) and self:IsUsable(adapter) then return adapter end
     end
     return nil
 end
@@ -195,7 +195,7 @@ function List:Dropdown(option)
             return keys
         end,
         get = function()
-            if option.auto then return self:Choice() end
+            if option.auto or option.none and self:Choice() == lib.NONE then return self:Choice() end
             local current = self:Current()
             return current and current.key
         end,

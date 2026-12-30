@@ -58,6 +58,18 @@ local copper = prices:First("AuctionPrice", 2589)
 | `WhyMissing()` | optional: what the dropdown says while it cannot be used, such as "(level 60)"; nil leaves it out |
 | anything else | your questions. `nil` is "I do not know"; `false` is an answer |
 
+### Adapters from other addons
+
+May other addons add their own to your list? Their table can have a `Get` or an `IsUsable` that means something else.
+Set those yourself, over their table and not in it; `Get = false` says there is none:
+
+```lua
+list:Add(setmetatable({
+    Get = false,
+    IsUsable = function() return theirs.IsAvailable() end,
+}, { __index = theirs }))
+```
+
 ### The list
 
 | Call | Does |
@@ -86,6 +98,10 @@ local style = styles:Current() -- the chosen one, else the first there is
 `Current` is nil when the player chose nobody. When the chosen addon is gone, the first there is counts, until it is
 back. `First` does not look at the choice.
 
+Has your addon an answer of its own, for when no other addon is chosen? Give `New` a `fallback`: what counts while the
+player chose nothing, or the chosen addon is gone. With `fallback = "none"` that is nobody, so `Current` is nil and your
+own answer goes; no other addon is taken instead. It can be an adapter's key too.
+
 For AceConfig:
 
 - `list:Dropdown({ name, order, desc, width, auto, none, missing, onChange })` chooses one. `auto` and `none` are the
@@ -104,7 +120,7 @@ In `.pkgmeta`:
 externals:
   Libs/LibAskAround-1.0:
     url: https://github.com/Langmans/LibAskAround-1.0.git
-    tag: 2
+    tag: 3
 ```
 
 and include `Libs\LibAskAround-1.0\lib.xml` after LibStub. The `.toc` also lets it

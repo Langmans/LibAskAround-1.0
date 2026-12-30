@@ -8,7 +8,7 @@
 ---@class LibAskAroundAdapter
 ---@field key string kept in saved settings
 ---@field name string for the player
----@field Get? fun(): table? its API, handed to every other function but WhyMissing first; nil when it is not there
+---@field Get? false|fun(): table? its API, handed to every other function but WhyMissing first; nil when it is not there. False: not one, for a table with a Get of its own
 ---@field IsUsable? fun(source: table?): boolean? whether it can be asked now
 ---@field WhyMissing? fun(): string? what a dropdown says while it cannot be used, nil to leave it out
 
@@ -16,6 +16,7 @@
 ---@field onError? fun(adapter: LibAskAroundAdapter, question: string, message: string) one broke, told once per question; the game's error handler without it
 ---@field getChoice? fun(): string? the key the player chose
 ---@field setChoice? fun(key: string) needed for Dropdown
+---@field fallback? string what counts without a choice or when the chosen one is gone: NONE or a key; automatic without it
 
 ---@class LibAskAroundDropdown
 ---@field name string
@@ -42,6 +43,7 @@
 ---@field onError fun(adapter: LibAskAroundAdapter, question: string, message: string)
 ---@field getChoice? fun(): string?
 ---@field setChoice fun(key: string)
+---@field fallback? string
 ---@field Add fun(self: LibAskAroundList, adapter: LibAskAroundAdapter)
 ---@field Call fun(self: LibAskAroundList, adapter: LibAskAroundAdapter, question: string, ...: LibAskAroundValue): boolean, ...LibAskAroundValue
 ---@field IsUsable fun(self: LibAskAroundList, adapter: LibAskAroundAdapter): boolean

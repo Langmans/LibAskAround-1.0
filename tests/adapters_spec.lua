@@ -74,6 +74,23 @@ describe("LibAskAround", function()
             assert.equal(8, (list:First("Double", 4)))
         end)
 
+        it("asks a table with a Get of its own, once that is set to false", function()
+            local list = lib:New()
+            local theirs = {
+                key = "a",
+                name = "A",
+                Get = Break,
+                Price = function(item)
+                    return item == "fish" and 10 or nil
+                end,
+            }
+            local adapter = setmetatable({ Get = false }, { __index = theirs })
+            list:Add(adapter)
+            assert.is_true(list:IsUsable(adapter))
+            assert.equal(10, (list:First("Price", "fish")))
+            assert.same({}, client.errors)
+        end)
+
         it("leaves out who is there but cannot be used now", function()
             local list, a = lib:New(), shop("a", { fish = 10 })
             local ready = false
@@ -194,6 +211,59 @@ describe("LibAskAround", function()
             saved.shop = lib.NONE
             assert.equal("none", shops:Choice())
             assert.is_nil(shops:Current())
+        end)
+
+        describe("with a fallback", function()
+            ---A list with the shops of above, that falls back on `key`.
+            local function falling(key)
+                local list = lib:New({
+                    fallback = key,
+                    getChoice = function()
+                        return saved.shop
+                    end,
+                    setChoice = function(chosen)
+                        saved.shop = chosen
+                    end,
+                })
+                for _, adapter in ipairs(shops.list) do
+                    list:Add(adapter)
+                end
+                return list
+            end
+
+            it("of nobody, takes no other addon for one that is gone", function()
+                local list = falling(lib.NONE)
+                assert.equal("none", list:Choice())
+                assert.is_nil(list:Current())
+                saved.shop = "gone"
+                assert.equal("none", list:Choice())
+                assert.is_nil(list:Current())
+                saved.shop = "b"
+                assert.equal("b", list:Current().key)
+            end)
+
+            it("still knows automatic when the player chose that", function()
+                local list = falling(lib.NONE)
+                saved.shop = lib.AUTO
+                assert.equal("auto", list:Choice())
+                assert.equal("a", list:Current().key)
+            end)
+
+            it("of one addon, takes that, or nobody when it is gone too", function()
+                saved.shop = "gone"
+                assert.equal("b", falling("b"):Current().key)
+                assert.is_nil(falling("gone"):Current())
+            end)
+
+            it("shows it in the dropdown, also without automatic", function()
+                local option = falling(lib.NONE):Dropdown({ name = "Shop", order = 1, none = "Our own" })
+                assert.same({ "none", "a", "b" }, option.sorting())
+                assert.equal("none", option.get())
+                option.set(nil, "b")
+                assert.equal("b", option.get())
+                option.set(nil, "none")
+                assert.equal("none", option.get())
+            end)
         end)
 
         it("is a dropdown, with who is missing in grey at the end", function()
