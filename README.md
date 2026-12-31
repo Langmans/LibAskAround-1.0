@@ -11,7 +11,7 @@ your addon **ask the other addons around**: the first that knows the answer coun
 costs only its own answer.
 
 > [!NOTE]
-> **Inspiration:** Spoilsight, Lightsworn, SlotSeeker and RecipeHound. Each had its own list of addons to ask, with its
+> **Inspiration:** Spoilsight, Lightwork, SlotSeeker and RecipeHound. Each had its own list of addons to ask, with its
 > own checks.
 
 ## Using it
